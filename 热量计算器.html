@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>热量消耗计算器</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 900px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        
+        .content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            justify-content: center;
+        }
+        
+        .calculator-section {
+            flex: 1;
+            min-width: 300px;
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            transition: transform 0.3s ease;
+        }
+        
+        .calculator-section:hover {
+            transform: translateY(-5px);
+        }
+        
+        .qrcode-section {
+            flex: 1;
+            min-width: 300px;
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        
+        .section-title {
+            color: #3498db;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+        }
+        
+        .section-title i {
+            font-size: 1.8rem;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 1.1rem;
+        }
+        
+        input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus {
+            border-color: #3498db;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+        
+        .input-unit {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        
+        .unit {
+            position: absolute;
+            right: 15px;
+            color: #7f8c8d;
+            font-weight: 500;
+        }
+        
+        .calculate-btn {
+            background: linear-gradient(to right, #3498db, #2c3e50);
+            color: white;
+            border: none;
+            padding: 18px;
+            width: 100%;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .calculate-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 15px rgba(52, 152, 219, 0.3);
+        }
+        
+        .calculate-btn:active {
+            transform: translateY(0);
+        }
+        
+        .results {
+            margin-top: 30px;
+            background-color: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            border-left: 5px solid #3498db;
+        }
+        
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eaeaea;
+        }
+        
+        .result-item:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+        
+        .result-label {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .result-value {
+            font-weight: 700;
+            color: #e74c3c;
+            font-size: 1.3rem;
+        }
+        
+        .formula {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #f9f9f9;
+            border-radius: 12px;
+            font-family: monospace;
+            font-size: 1.1rem;
+            color: #2c3e50;
+            line-height: 1.8;
+        }
+        
+        .formula-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #3498db;
+        }
+        
+        #qrcode {
+            margin: 25px 0;
+            padding: 15px;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        .qrcode-instructions {
+            margin-top: 20px;
+            color: #7f8c8d;
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+        
+        .met-examples {
+            margin-top: 25px;
+            padding: 20px;
+            background-color: #f9f9f9;
+            border-radius: 12px;
+        }
+        
+        .met-examples h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+        
+        .met-examples ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+        
+        .met-examples li {
+            margin-bottom: 10px;
+            padding-left: 25px;
+            position: relative;
+        }
+        
+        .met-examples li:before {
+            content: "•";
+            color: #3498db;
+            font-size: 1.5rem;
+            position: absolute;
+            left: 0;
+            top: -5px;
+        }
+        
+        footer {
+            margin-top: 40px;
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            padding: 20px;
+            border-top: 1px solid #e0e0e0;
+            width: 100%;
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                flex-direction: column;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .subtitle {
+                font-size: 1rem;
+            }
+        }
+        
+        .highlight {
+            color: #e74c3c;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-fire-alt"></i> 热量消耗计算器</h1>
+            <p class="subtitle">根据MET值、体重和运动时间计算热量消耗。公式：每分钟热量消耗 = METs × 体重(kg) × 3.5 × 5 ÷ 1000</p>
+        </header>
+        
+        <div class="content">
+            <div class="calculator-section">
+                <h2 class="section-title"><i class="fas fa-calculator"></i> 热量计算</h2>
+                
+                <div class="form-group">
+                    <label for="mets">MET值（代谢当量）</label>
+                    <div class="input-unit">
+                        <input type="number" id="mets" step="0.1" min="0.5" max="20" value="5" placeholder="输入MET值">
+                        <div class="unit">MET</div>
+                    </div>
+                    <small>MET值表示活动强度，如：走路=3.5，跑步=8，游泳=6</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="weight">体重</label>
+                    <div class="input-unit">
+                        <input type="number" id="weight" step="0.1" min="20" max="300" value="70" placeholder="输入体重">
+                        <div class="unit">公斤 (kg)</div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="time">运动时间</label>
+                    <div class="input-unit">
+                        <input type="number" id="time" step="1" min="1" max="1000" value="30" placeholder="输入运动时间">
+                        <div class="unit">分钟</div>
+                    </div>
+                </div>
+                
+                <button class="calculate-btn" id="calculateBtn">
+                    <i class="fas fa-bolt"></i> 计算热量消耗
+                </button>
+                
+                <div class="results" id="results" style="display: none;">
+                    <div class="result-item">
+                        <span class="result-label">每分钟热量消耗：</span>
+                        <span class="result-value" id="perMinResult">0</span> 千卡
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">总热量消耗：</span>
+                        <span class="result-value" id="totalResult">0</span> 千卡
+                    </div>
+                </div>
+                
+                <div class="formula">
+                    <div class="formula-title">计算公式：</div>
+                    每分钟热量消耗 = METs × 体重(kg) × 3.5 × 5 ÷ 1000<br>
+                    总热量消耗 = 每分钟热量消耗 × 时间(分钟)
+                </div>
+                
+                <div class="met-examples">
+                    <h3>常见活动MET值参考：</h3>
+                    <ul>
+                        <li>静坐/休息：1 MET</li>
+                        <li>走路（4km/h）：3.5 MET</li>
+                        <li>骑自行车（中等强度）：6 MET</li>
+                        <li>游泳（中等强度）：6-8 MET</li>
+                        <li>跑步（8km/h）：8 MET</li>
+                        <li>高强度有氧运动：8-10 MET</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="qrcode-section">
+                <h2 class="section-title"><i class="fas fa-qrcode"></i> 分享二维码</h2>
+                <p>扫描此二维码可直接访问本计算器</p>
+                <div id="qrcode"></div>
+                <p class="qrcode-instructions">
+                    使用手机相机或任何二维码扫描应用扫描此二维码，<br>
+                    即可在手机上打开此热量计算器，随时随地计算热量消耗。
+                </p>
+                <div class="met-examples">
+                    <h3>使用提示：</h3>
+                    <ul>
+                        <li>MET值代表活动强度，数值越高消耗越大</li>
+                        <li>体重输入单位为公斤(kg)</li>
+                        <li>时间单位为分钟，可计算任意时长运动</li>
+                        <li>计算结果为估算值，实际消耗可能因人而异</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>热量消耗计算器 &copy; 2023 | 公式：每分钟热量消耗 = METs × 体重(kg) × 3.5 × 5 ÷ 1000</p>
+        </footer>
+    </div>
+
+    <script>
+        // 获取DOM元素
+        const metsInput = document.getElementById('mets');
+        const weightInput = document.getElementById('weight');
+        const timeInput = document.getElementById('time');
+        const calculateBtn = document.getElementById('calculateBtn');
+        const resultsDiv = document.getElementById('results');
+        const perMinResult = document.getElementById('perMinResult');
+        const totalResult = document.getElementById('totalResult');
+        
+        // 计算公式：每分钟热量消耗 = mets × 体重 × 3.5 × 5 ÷ 1000
+        function calculateCalories() {
+            // 获取输入值
+            const mets = parseFloat(metsInput.value) || 0;
+            const weight = parseFloat(weightInput.value) || 0;
+            const time = parseFloat(timeInput.value) || 0;
+            
+            if (mets <= 0 || weight <= 0 || time <= 0) {
+                alert("请输入有效的正数值！");
+                return;
+            }
+            
+            // 计算每分钟热量消耗
+            const caloriesPerMinute = mets * weight * 3.5 * 5 / 1000;
+            
+            // 计算总热量消耗
+            const totalCalories = caloriesPerMinute * time;
+            
+            // 显示结果，保留2位小数
+            perMinResult.textContent = caloriesPerMinute.toFixed(2);
+            totalResult.textContent = totalCalories.toFixed(2);
+            
+            // 显示结果区域
+            resultsDiv.style.display = 'block';
+            
+            // 添加高亮效果
+            perMinResult.classList.add('highlight');
+            totalResult.classList.add('highlight');
+            setTimeout(() => {
+                perMinResult.classList.remove('highlight');
+                totalResult.classList.remove('highlight');
+            }, 1000);
+        }
+        
+        // 绑定计算按钮点击事件
+        calculateBtn.addEventListener('click', calculateCalories);
+        
+        // 绑定输入框回车事件
+        metsInput.addEventListener('keyup', function(event) {
+            if (event.key === 'Enter') calculateCalories();
+        });
+        
+        weightInput.addEventListener('keyup', function(event) {
+            if (event.key === 'Enter') calculateCalories();
+        });
+        
+        timeInput.addEventListener('keyup', function(event) {
+            if (event.key === 'Enter') calculateCalories();
+        });
+        
+        // 页面加载时自动计算一次
+        document.addEventListener('DOMContentLoaded', function() {
+            calculateCalories();
+            
+            // 生成二维码
+            // 使用当前页面的URL
+            const currentUrl = window.location.href;
+            generateQRCode(currentUrl);
+        });
+        
+        // 生成二维码函数
+        function generateQRCode(url) {
+            const qrcodeContainer = document.getElementById('qrcode');
+            qrcodeContainer.innerHTML = ''; // 清空容器
+            
+            // 使用QRCode.js生成二维码
+            QRCode.toCanvas(url, { 
+                width: 200,
+                height: 200,
+                margin: 2,
+                color: {
+                    dark: '#2c3e50',
+                    light: '#ffffff'
+                }
+            }, function (error, canvas) {
+                if (error) {
+                    console.error(error);
+                    qrcodeContainer.innerHTML = '<p>无法生成二维码</p>';
+                    return;
+                }
+                
+                // 将二维码canvas添加到容器中
+                qrcodeContainer.appendChild(canvas);
+            });
+        }
+        
+        // 输入验证
+        function validateInput(input, min, max) {
+            let value = parseFloat(input.value);
+            if (isNaN(value) || value < min) {
+                input.value = min;
+            } else if (value > max) {
+                input.value = max;
+            }
+        }
+        
+        // 为输入框添加验证
+        metsInput.addEventListener('blur', function() {
+            validateInput(this, 0.5, 20);
+        });
+        
+        weightInput.addEventListener('blur', function() {
+            validateInput(this, 20, 300);
+        });
+        
+        timeInput.addEventListener('blur', function() {
+            validateInput(this, 1, 1000);
+        });
+        
+        // 添加输入时自动计算
+        metsInput.addEventListener('input', calculateCalories);
+        weightInput.addEventListener('input', calculateCalories);
+        timeInput.addEventListener('input', calculateCalories);
+    </script>
+</body>
+</html>
